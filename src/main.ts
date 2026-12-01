@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
+document.getElementById('app')?.replaceChildren();
+
 // ==========================================
 // 1. WEB AUDIO SYNTHESIZER (NO EXTERNAL FILES)
 // ==========================================
@@ -263,7 +265,7 @@ loadSkinIntoRig(bot, SKINS[1].file);
 // ==========================================
 const ui = document.createElement('div');
 ui.innerHTML = `
-  <div id="lobby" style="position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:28px;">
+  <div id="lobby" style="position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:28px;box-sizing:border-box;color:#fff;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <div style="background:rgba(15,23,42,0.85);color:#fff;padding:12px 24px;border-radius:12px;border-left:5px solid #00e5ff;font-weight:900;font-size:26px;letter-spacing:1px;">
         BOXFIGHT <span style="color:#00e5ff;font-size:15px;">3D</span>
@@ -276,37 +278,51 @@ ui.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-end;">
       <!-- LOBBY SKIN LOCKER -->
       <div style="pointer-events:auto;background:rgba(15,23,42,0.88);padding:16px 20px;border-radius:14px;border:1px solid #38bdf8;color:#fff;min-width:260px;">
-LOCKER // OUTFIT
-
-◀
-${SKINS[0].name}
-▶
-
-SOLO (VS CPU)
-
-
-PLAY!
-
-
-
-✕
-YOU: 100 HP
-CPU: 100 HP
-[1] BLASTER
-[2] SHOTGUN
-[3] ASSAULT RIFLE
-[4] SNIPER
-
-[Q] WALL
-[C] FLOOR
-[V] RAMP
-VICTORY ROYALE!
-
-PLAY AGAIN
-CHANGE SKIN
-
-
-
+        <div style="font-size:12px;letter-spacing:1px;color:#7dd3fc;font-weight:800;">LOCKER // OUTFIT</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0;">
+          <button id="prevSkinBtn" type="button" aria-label="Previous outfit" style="pointer-events:auto;cursor:pointer;">◀</button>
+          <strong id="skinNameLabel">${SKINS[0].name}</strong>
+          <button id="nextSkinBtn" type="button" aria-label="Next outfit" style="pointer-events:auto;cursor:pointer;">▶</button>
+        </div>
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">SOLO (VS CPU)</div>
+        <button id="playBtn" type="button" style="pointer-events:auto;cursor:pointer;width:100%;padding:12px;border:0;border-radius:8px;background:#00e5ff;color:#082f49;font-weight:900;font-size:16px;">PLAY!</button>
+      </div>
+      <div style="pointer-events:none;background:rgba(15,23,42,0.78);padding:12px 16px;border-radius:10px;font-size:13px;line-height:1.6;color:#e2e8f0;">
+        WASD MOVE &nbsp; SPACE JUMP<br />
+        CLICK TO PLAY
+      </div>
+    </div>
+  </div>
+  <div id="hud" style="display:none;position:fixed;inset:0;pointer-events:none;color:#fff;">
+    <div style="position:absolute;top:24px;left:50%;transform:translateX(-50%);display:flex;gap:18px;background:rgba(15,23,42,0.88);padding:12px 20px;border-radius:12px;font-weight:900;">
+      <span>YOU: <span id="playerHp">100</span> HP</span>
+      <span style="color:#fb7185;">CPU: <span id="botHp">100</span> HP</span>
+    </div>
+    <div style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px;">
+      <div id="slot1" style="background:#00e5ff;color:#111;padding:10px 12px;border-radius:8px;font-weight:800;">[1] BLASTER</div>
+      <div id="slot2" style="background:rgba(15,23,42,0.85);padding:10px 12px;border-radius:8px;font-weight:800;">[2] SHOTGUN</div>
+      <div id="slot3" style="background:rgba(15,23,42,0.85);padding:10px 12px;border-radius:8px;font-weight:800;">[3] ASSAULT RIFLE</div>
+      <div id="slot4" style="background:rgba(15,23,42,0.85);padding:10px 12px;border-radius:8px;font-weight:800;">[4] SNIPER</div>
+      <div id="slotQ" style="background:rgba(15,23,42,0.85);padding:10px 12px;border-radius:8px;font-weight:800;">[Q] WALL</div>
+      <div id="slotC" style="background:rgba(15,23,42,0.85);padding:10px 12px;border-radius:8px;font-weight:800;">[C] FLOOR</div>
+      <div id="slotV" style="background:rgba(15,23,42,0.85);padding:10px 12px;border-radius:8px;font-weight:800;">[V] RAMP</div>
+    </div>
+    <div style="position:absolute;right:24px;bottom:24px;background:rgba(15,23,42,0.85);padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.6;">
+      [Q] WALL &nbsp; [C] FLOOR &nbsp; [V] RAMP
+    </div>
+  </div>
+  <div id="hitmarker" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:42px;font-weight:900;pointer-events:none;">✕</div>
+  <div id="scopeOverlay" style="display:none;position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 28%,rgba(0,0,0,0.82) 29%);">
+    <div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,0.8);"></div>
+    <div style="position:absolute;top:50%;left:0;right:0;height:2px;background:rgba(255,255,255,0.8);"></div>
+  </div>
+  <div id="banner" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:rgba(2,6,23,0.55);color:#fff;pointer-events:auto;">
+    <div id="bannerText" style="font-size:42px;font-weight:1000;text-shadow:0 4px 16px #000;">VICTORY ROYALE!</div>
+    <div style="display:flex;gap:12px;">
+      <button id="restartBtn" type="button" style="cursor:pointer;padding:12px 18px;border:0;border-radius:8px;background:#00e5ff;font-weight:900;">PLAY AGAIN</button>
+      <button id="lobbyBtn" type="button" style="cursor:pointer;padding:12px 18px;border:0;border-radius:8px;background:#fff;font-weight:900;">CHANGE SKIN</button>
+    </div>
+  </div>
 `;
 document.body.appendChild(ui);
 function cycleSkin(dir: number) {
